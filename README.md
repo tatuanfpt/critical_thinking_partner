@@ -34,24 +34,40 @@ You can explicitly force the AI into a specific mode by referencing the framewor
 **Debugging & Retrospectives**
 > "Effect X happened in production. Read @5_whys.md and help me find the root cause."
 
-## 🧪 Sample Scenarios
+## 🤖 Run It as an Agent
+
+`agent.py` is a command-line agent built on the same prompts. It reads a folder of project documents, picks a framework, questions you one step at a time in Vietnamese, and saves a summary of risks and open questions.
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate   # Python 3.10+
+pip install -r requirements.txt
+export ANTHROPIC_API_KEY=...
+python agent.py context_sample/scenario_1_requirement
+```
+
+- `/done` saves the summary to `sessions/` and exits; `/quit` exits without saving.
+- `--mode consult` adds the agent's own analysis (the default, `probe`, only asks questions).
+- `--framework socratic|six_hats|5_whys` overrides the agent's choice; `--lang en` switches to English.
+- The files it reads are sent to the Claude API. Hidden files such as `.env` are never read.
+
+Tests need no API key: `python -m unittest discover tests`
 
 ## 🧪 Sample Scenarios
 
 Use these complete project samples to practice with the AI.
 
 **1. Requirements Phase (Socratic Method)**
-- **Path**: `context_sample/scenario_1_requirement_socratic`
+- **Path**: `context_sample/scenario_1_requirement`
 - **Goal**: Finding risks in a BNPL product.
-- **Try it**: *"Help me review this BNPL requirement folder: `context_sample/scenario_1_requirement_socratic`"*
+- **Try it**: *"Help me review this BNPL requirement folder: `context_sample/scenario_1_requirement`"*
 
 **2. Planning Phase (Six Thinking Hats)**
-- **Path**: `context_sample/scenario_2_planning_six_hats`
+- **Path**: `context_sample/scenario_2_planning`
 - **Goal**: Evaluate Microservices Migration decision.
-- **Try it**: *"We are planning a big migration here `context_sample/scenario_2_planning_six_hats`. Is it a good idea?"*
+- **Try it**: *"We are planning a big migration here `context_sample/scenario_2_planning`. Is it a good idea?"*
 
 **3. Incident Review (5 Whys)**
-- **Path**: `context_sample/scenario_3_incident_5_whys`
+- **Path**: `context_sample/scenario_3_incident`
 - **Goal**: Find root cause of the System Outage.
-- **Try it**: *"Our system crashed, here are the logs `context_sample/scenario_3_incident_5_whys`. What happened?"*
+- **Try it**: *"Our system crashed, here are the logs `context_sample/scenario_3_incident`. What happened?"*
 
