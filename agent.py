@@ -164,6 +164,8 @@ class Workspace:
             return handlers[name](**args)
         except OSError as error:
             raise ToolError(f"{type(error).__name__}: {error.strerror}") from error
+        except ValueError as error:  # e.g. a null byte in a path
+            raise ToolError(str(error)) from error
 
 
 class Agent:
@@ -306,6 +308,7 @@ def main(argv=None):
         if answer == "/quit":
             return 0
         if answer == "/done":
+            workspace.saved_to = None  # ignore a summary the model saved too early
             attempt(agent, FINISH)
             if workspace.saved_to:  # the file may exist even if the closing remark failed
                 print(f"\nSummary: {workspace.saved_to}")

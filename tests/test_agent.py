@@ -108,9 +108,9 @@ class WorkspaceTest(unittest.TestCase):
     def test_refuses_paths_it_should_not_read(self):
         (self.folder / "link.md").symlink_to(self.base / "outside.md")
         (self.folder / "alias.md").symlink_to(self.folder / ".env")
-        for path in ("../outside.md", str(self.base / "outside.md"), "link.md", ".env", "alias.md", "none.md"):
+        for path in ("../outside.md", str(self.base / "outside.md"), "link.md", ".env", "alias.md", "none.md", "a\0b"):
             with self.subTest(path), self.assertRaises(app.ToolError):
-                self.ws.read_file(path)
+                self.ws.run("read_file", {"path": path})
 
     def test_all_frameworks_load(self):
         for name in app.FRAMEWORKS:
@@ -161,6 +161,19 @@ class SessionTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("max_tokens", out)
         self.assertEqual([m["content"] for m in api.requests[2]["messages"] if m["role"] == "user"][1:], ["kept"])
+
+    def test_done_does_not_accept_an_earlier_summary(self):
+        with tempfile.TemporaryDirectory() as tmp, FakeAPI(
+            ([call("t1", "save_summary", markdown="early")], "tool_use"),
+            ([text("Q1?")], "end_turn"),
+            ([text("cut")], "max_tokens"),
+            ([call("t2", "save_summary", markdown="final")], "tool_use"),
+            ([text("Next.")], "end_turn"),
+        ) as api:
+            code, out = self.run_cli(api, ["/done", "/done"], tmp)
+        self.assertEqual(code, 0)
+        self.assertIn("Summary not saved", out)
+        self.assertEqual(len(api.requests), 5)
 
 
 if __name__ == "__main__":
